@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPostSlugs } from "@/lib/posts";
 import { Mdx } from "@/lib/mdx";
+import { LangBadge } from "@/components/lang-badge";
 
 export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug }));
@@ -23,6 +24,7 @@ export async function generateMetadata(
       type: "article",
       publishedTime: post.date,
       tags: post.tags,
+      locale: post.lang === "sr" ? "sr_RS" : "en_US",
     },
   };
 }
@@ -43,14 +45,26 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-16">
+    <article
+      lang={post.lang}
+      className="mx-auto max-w-3xl px-6 py-16"
+    >
       <header className="mb-12 border-b border-border pb-8">
         <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-fg-muted">
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span aria-hidden="true">·</span>
           <span>{post.readingTime}</span>
+          <LangBadge lang={post.lang} />
         </div>
-        <h1 className="font-pixel text-2xl font-bold leading-tight text-fg sm:text-3xl">
+        {/* Silkscreen (font-pixel) has no č/ć/š/ž/đ glyphs — Serbian
+            titles fall back to Fraunces (font-heading), which does. */}
+        <h1
+          className={
+            post.lang === "sr"
+              ? "font-heading text-3xl font-black leading-tight text-fg sm:text-4xl"
+              : "font-pixel text-2xl font-bold leading-tight text-fg sm:text-3xl"
+          }
+        >
           {post.title}
         </h1>
         <p className="mt-4 font-normal text-lg text-fg-muted">{post.description}</p>

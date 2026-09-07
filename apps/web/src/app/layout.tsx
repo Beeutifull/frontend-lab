@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site.config";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["600", "900"],
   style: ["normal", "italic"],
 });

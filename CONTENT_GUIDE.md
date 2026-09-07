@@ -10,6 +10,7 @@
    date: "YYYY-MM-DD"
    tags: ["tag-one", "tag-two"]
    draft: true
+   lang: "sr"  # omit entirely for English — see "Writing in Serbian" below
    ---
    ```
 
@@ -25,6 +26,26 @@
 
 Posts are sorted by `date`, newest first. There's no separate "publish"
 step — a post goes live the moment it's merged with `draft` unset.
+
+## Writing in Serbian
+
+Posts don't all have to be in the same language. Set `lang: "sr"` in the
+frontmatter of any post written in Serbian; leave it out for English
+(that's the default — most posts won't need the field at all).
+
+There's no mirrored-translation requirement — a post exists in whichever
+language it was written in, not both. What `lang` gets you:
+
+- A small `SR` badge next to the date, on the post card and the post
+  page, so readers know before they click.
+- `lang="sr"` on the `<article>` element, so screen readers and browser
+  translation tools handle it correctly even though the rest of the UI
+  (nav, buttons) stays English.
+- The right `og:locale` for link previews.
+
+The nav, buttons, and other site chrome stay English regardless — this
+isn't a full bilingual site with parallel `/sr/` routes, just posts that
+are honestly tagged by the language they're actually written in.
 
 ## Correcting a published post
 

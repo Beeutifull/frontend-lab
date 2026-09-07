@@ -5,6 +5,8 @@ import readingTime from "reading-time";
 
 const POSTS_DIR = path.join(process.cwd(), "src/content/posts");
 
+export type PostLang = "en" | "sr";
+
 export type PostFrontmatter = {
   title: string;
   description: string;
@@ -12,13 +14,16 @@ export type PostFrontmatter = {
   date: string;
   tags: string[];
   draft?: boolean;
+  /** Defaults to "en" when omitted — most posts don't need to set this. */
+  lang?: PostLang;
 };
 
 export type Post = {
   slug: string;
   content: string;
   readingTime: string;
-} & PostFrontmatter;
+  lang: PostLang;
+} & Omit<PostFrontmatter, "lang">;
 
 function readPostFile(slug: string): Post {
   const filePath = path.join(POSTS_DIR, `${slug}.mdx`);
@@ -31,6 +36,7 @@ function readPostFile(slug: string): Post {
     content,
     readingTime: readingTime(content).text,
     ...frontmatter,
+    lang: frontmatter.lang ?? "en",
   };
 }
 
