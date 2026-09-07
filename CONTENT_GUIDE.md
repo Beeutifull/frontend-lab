@@ -1,28 +1,44 @@
 # Writing the daily curriculum
 
-The full 78-day roadmap lives in
+The full roadmap lives in
 [`apps/web/src/lib/curriculum.ts`](./apps/web/src/lib/curriculum.ts) —
 that's the single source of truth for what topic comes next; `/curriculum`
 on the site is just a rendered view of that file, showing progress and
 linking to whatever's already written.
 
+It's two tracks, not one flat list:
+
+- **Track 1 — senior** (67 days): the real hiring bar for a senior React
+  role, checked against what actually gates senior loops and day-to-day
+  expectations, not guessed at.
+- **Track 2 — elite** (11 days): the narrower, genuinely rare depth on
+  top of that. Finish track 1 first — track 2 assumes it.
+
+Each entry's `track` field decides which list it's in; `id` is a stable
+identity (1-78) that never changes, even though the day *number shown on
+the site* is the entry's position within its own track — see
+`trackPosition()` in `curriculum.ts` if that distinction matters for what
+you're doing.
+
 To write the next day:
 
-1. Open `curriculum.ts`, find the lowest-numbered entry without a
-   `postSlug` — that's the topic. Don't skip ahead or reorder on a whim;
-   the sequence was chosen deliberately (fundamentals before frameworks,
-   frameworks before architecture). If a topic turns out to be in the
-   wrong place once you're actually writing it, move the *entry*, don't
-   silently ignore the ordering.
+1. Open `curriculum.ts`, work through track 1 in order before touching
+   any track-2 entry. Within a track, find the lowest-`id` entry without
+   a `postSlug` — that's the topic. Don't skip ahead or reorder on a
+   whim; the sequence was chosen deliberately (fundamentals before
+   frameworks, frameworks before architecture). If a topic turns out to
+   be in the wrong place once you're actually writing it, move the
+   *entry*, don't silently ignore the ordering.
 2. Write the post normally (see "Writing a new post" below), with one
-   addition in frontmatter: `curriculumDay: <N>`. That's what makes the
-   post page show the "Curriculum · Day N / 78" breadcrumb back to the
-   roadmap.
-3. Once the post is committed, set that day's `postSlug` in
-   `curriculum.ts` to match. Both sides have to agree — the day number in
-   the post's frontmatter and the `postSlug` in `curriculum.ts` are the
-   same link, stored twice on purpose so either file catches a mistake in
-   the other.
+   addition in frontmatter: `curriculumId: <id>` — the entry's stable
+   `id` from `curriculum.ts`, not its display position. That's what
+   makes the post page show the "Track N · Day X / Y" breadcrumb back to
+   the roadmap.
+3. Once the post is committed, set that entry's `postSlug` in
+   `curriculum.ts` to match. Both sides have to agree — the id in the
+   post's frontmatter and the `postSlug` in `curriculum.ts` are the same
+   link, stored twice on purpose so either file catches a mistake in the
+   other.
 4. A curriculum day still has to earn its place under the site's own
    rule: something runnable or independently checkable next to the
    claim, not just an explanation taken on faith. That doesn't always
@@ -33,6 +49,14 @@ To write the next day:
 Missing a day isn't a crisis; the roadmap has no dates attached to it, on
 purpose. Silently reordering it to avoid a hard topic is the thing to
 avoid.
+
+Finishing both tracks is a genuinely strong, well-rounded senior
+engineer's worth of knowledge. It is not, by itself, "top 10 in the
+world" — that also takes years of real production ownership, a
+specialization, and outside validation (code review from people better
+than you, open source, shipped work under real constraints) that no
+curriculum can substitute for. Say so if this ever gets referenced as
+more than it is.
 
 # Writing a new post
 
@@ -47,7 +71,7 @@ avoid.
    tags: ["tag-one", "tag-two"]
    draft: true
    lang: "sr"          # omit entirely for English — see "Writing in Serbian" below
-   curriculumDay: 5    # omit unless this post is a /curriculum day — see above
+   curriculumId: 5     # omit unless this post is a /curriculum day — see above
    ---
    ```
 

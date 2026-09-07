@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPostBySlug, getPostSlugs } from "@/lib/posts";
 import { Mdx } from "@/lib/mdx";
 import { LangBadge } from "@/components/lang-badge";
-import { curriculum, phases } from "@/lib/curriculum";
+import { phases, trackInfo, trackPosition } from "@/lib/curriculum";
 
 export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug }));
@@ -46,11 +46,9 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
     notFound();
   }
 
-  const curriculumEntry = post.curriculumDay
-    ? curriculum.find((d) => d.day === post.curriculumDay)
-    : undefined;
-  const curriculumPhase = curriculumEntry
-    ? phases.find((p) => p.id === curriculumEntry.phase)
+  const position = post.curriculumId ? trackPosition(post.curriculumId) : null;
+  const curriculumPhase = position
+    ? phases.find((p) => p.id === position.entry.phase)
     : undefined;
 
   return (
@@ -59,13 +57,14 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
       className="mx-auto max-w-3xl px-6 py-16"
     >
       <header className="mb-12 border-b border-border pb-8">
-        {curriculumEntry && (
+        {position && (
           <Link
             href="/curriculum"
             className="mb-4 inline-block font-mono text-xs uppercase tracking-widest text-accent hover:underline"
           >
-            Curriculum · Day {String(curriculumEntry.day).padStart(2, "0")} /{" "}
-            {curriculum.length} · {curriculumPhase?.title}
+            {trackInfo[position.entry.track].title} · Day{" "}
+            {String(position.position).padStart(2, "0")} / {position.total} ·{" "}
+            {curriculumPhase?.title}
           </Link>
         )}
         <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-fg-muted">
