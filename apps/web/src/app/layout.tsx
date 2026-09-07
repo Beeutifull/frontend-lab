@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces } from "next/font/google";
+import { Fraunces, Silkscreen } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
@@ -12,6 +12,15 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["600", "900"],
   style: ["normal", "italic"],
+});
+
+// Free bitmap/pixel display font — stands in for the licensed pixel
+// typeface mega.dev uses (Argent Pixel CF). Reserved for hero-scale
+// moments only; it doesn't hold up as body/article heading type.
+const silkscreen = Silkscreen({
+  variable: "--font-silkscreen",
+  subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -49,7 +58,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${GeistSans.variable} ${GeistMono.variable} h-full`}
+      className={`${fraunces.variable} ${silkscreen.variable} ${GeistSans.variable} ${GeistMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-bg text-fg antialiased">
         <div className="grain" aria-hidden="true" />
