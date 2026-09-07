@@ -62,6 +62,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Silkscreen is a bitmap-style font — anti-aliasing it introduces
+   color fringing at scaled sizes. Hard edges read as intentionally
+   pixelated instead. */
+.font-pixel {
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+
 ::selection {
   background: var(--accent);
   color: var(--accent-fg);

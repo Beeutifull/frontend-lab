@@ -23,7 +23,7 @@ export function PostCard({ post }: { post: Post }) {
           <span className="text-accent">· draft</span>
         )}
       </div>
-      <h2 className="font-heading text-2xl font-bold leading-snug text-fg transition-colors group-hover:text-accent sm:text-[1.75rem]">
+      <h2 className="font-pixel text-lg font-bold leading-snug text-fg transition-colors group-hover:text-accent sm:text-xl">
         {post.title}
       </h2>
       <p className="mt-2 max-w-2xl text-fg-muted">{post.description}</p>

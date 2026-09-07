@@ -50,10 +50,10 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
           <span aria-hidden="true">·</span>
           <span>{post.readingTime}</span>
         </div>
-        <h1 className="font-heading text-3xl font-black leading-tight text-fg sm:text-4xl">
+        <h1 className="font-pixel text-2xl font-bold leading-tight text-fg sm:text-3xl">
           {post.title}
         </h1>
-        <p className="mt-4 text-lg text-fg-muted">{post.description}</p>
+        <p className="mt-4 font-normal text-lg text-fg-muted">{post.description}</p>
         {post.tags?.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wider text-fg-faint">
             {post.tags.map((tag) => (

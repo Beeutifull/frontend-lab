@@ -35,7 +35,7 @@ export default function ExamplesPage() {
                 <span key={tag}>#{tag}</span>
               ))}
             </div>
-            <h2 className="font-heading text-xl font-bold text-fg">
+            <h2 className="font-pixel text-lg font-bold text-fg">
               {example.title}
             </h2>
             <p className="text-sm text-fg-muted">{example.description}</p>

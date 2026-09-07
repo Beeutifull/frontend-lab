@@ -12,10 +12,10 @@ export default function Home() {
         <p className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-accent">
           Log 001 — in progress
         </p>
-        <h1 className="max-w-4xl font-pixel text-2xl leading-[1.4] text-fg sm:text-4xl md:text-[2.75rem]">
+        <h1 className="max-w-4xl font-pixel text-2xl font-bold leading-[1.4] text-fg sm:text-4xl md:text-[2.75rem]">
           {siteConfig.tagline}
         </h1>
-        <p className="mt-6 max-w-xl text-lg text-fg-muted">
+        <p className="mt-6 max-w-xl font-normal text-lg text-fg-muted">
           {siteConfig.description}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-widest">

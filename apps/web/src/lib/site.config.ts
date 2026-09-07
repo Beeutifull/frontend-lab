@@ -6,7 +6,7 @@
 export const siteConfig = {
   name: "Nemanja Cvetojević",
   title: "FIELD NOTES",
-  tagline: "Becoming a top 10 frontend engineer, in public.",
+  tagline: "Becoming one of the top 10 frontend engineers in the world — in public.",
   description:
     "A public log of deliberate practice: frontend engineering write-ups, teardowns, and runnable examples — recorded as they happen, not polished after the fact.",
   // Placeholder — swap for the real domain once one is registered.
