@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getPostBySlug, getPostSlugs } from "@/lib/posts";
+import { Mdx } from "@/lib/mdx";
+
+export function generateStaticParams() {
+  return getPostSlugs().map((slug) => ({ slug }));
+}
+
+export async function generateMetadata(
+  props: PageProps<"/blog/[slug]">
+): Promise<Metadata> {
+  const { slug } = await props.params;
+  const post = getPostBySlug(slug);
+  if (!post) return {};
+
+  return {
+    title: post.title,
+    description: post.description,
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      type: "article",
+      publishedTime: post.date,
+      tags: post.tags,
+    },
+  };
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "2-digit",
+  });
+}
+
+export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
+  const { slug } = await props.params;
+  const post = getPostBySlug(slug);
+  if (!post || (post.draft && process.env.NODE_ENV !== "development")) {
+    notFound();
+  }
+
+  return (
+    <article className="mx-auto max-w-3xl px-6 py-16">
+      <header className="mb-12 border-b border-border pb-8">
+        <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-fg-muted">
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{post.readingTime}</span>
+        </div>
+        <h1 className="font-heading text-3xl font-black leading-tight text-fg sm:text-4xl">
+          {post.title}
+        </h1>
+        <p className="mt-4 text-lg text-fg-muted">{post.description}</p>
+        {post.tags?.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wider text-fg-faint">
+            {post.tags.map((tag) => (
+              <span key={tag}>#{tag}</span>
+            ))}
+          </div>
+        )}
+      </header>
+      <div className="prose">
+        <Mdx source={post.content} />
+      </div>
+    </article>
+  );
+}

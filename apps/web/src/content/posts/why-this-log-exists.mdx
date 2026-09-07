@@ -1,0 +1,60 @@
+---
+title: "Why this log exists"
+description: "Starting a public, dated record of becoming a genuinely excellent frontend engineer — and the rules it has to follow to be worth anything."
+date: "2026-09-07"
+tags: ["meta", "practice"]
+draft: false
+---
+
+Most engineering blogs are written after the learning happened, once the
+author already knows how the story ends. That makes them pleasant to read
+and nearly useless to learn *from* — every dead end has been edited out,
+every wrong guess erased.
+
+This log is trying to do the opposite: record the work close to when it
+happens, keep the wrong turns in, and let a track record build up that's
+harder to fake than a polished portfolio.
+
+## The rule
+
+Every non-trivial technical claim gets one of two things next to it:
+
+1. A runnable example, committed in the same repository as this site,
+   under [`/examples`](/examples).
+2. An explicit "I haven't verified this yet" — no borrowed confidence.
+
+Here's the smallest possible version of that rule in practice — a
+component instrumented to show *when* it re-renders, not just assert that
+it does:
+
+```tsx showLineNumbers
+function useRenderCount(label: string) {
+  const count = useRef(0);
+  count.current += 1;
+
+  useEffect(() => {
+    console.log(`[${label}] render #${count.current}`);
+  });
+
+  return count.current;
+}
+```
+
+That snippet is a stub — the real, runnable version lives in
+[`examples/render-lifecycle-lab`](/examples) once it's written, linked
+from the write-up that uses it.
+
+## What "top 10" actually has to mean
+
+Not a leaderboard — there isn't one. It has to cash out as something
+checkable:
+
+- Can explain *why* something works, not just recite that it does.
+- Can predict how unfamiliar code will behave before running it, and be
+  right often enough that it's a skill and not luck.
+- Ships things that hold up under real constraints — performance,
+  accessibility, correctness under edge cases — without being told to.
+
+Each of those is measurable in retrospect, from the archive itself. That's
+the point of keeping it public and dated: in a year, this entry is either
+still true or it's evidence of exactly where the gap was.

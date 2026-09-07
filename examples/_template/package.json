@@ -1,0 +1,9 @@
+{
+  "name": "example-template",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Copy this folder to start a new example — rename, then fill in scripts and dependencies for whatever this example actually needs.",
+  "scripts": {
+    "dev": "echo 'replace with the real dev command'"
+  }
+}
