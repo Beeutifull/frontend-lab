@@ -16,13 +16,12 @@ export const siteConfig = {
     email: "nemanjacvetojevic@gmail.com",
   },
   links: {
+    github: "https://github.com/Beeutifull/frontend-lab",
     // TODO: fill in once these exist.
-    github: "https://github.com/",
     twitter: "",
     linkedin: "",
   },
-  // TODO: replace once the repo is pushed — used to build /examples/<slug> links.
-  repoUrl: "https://github.com/REPLACE_ME/frontend-lab",
+  repoUrl: "https://github.com/Beeutifull/frontend-lab",
   nav: [
     { href: "/blog", label: "Writing" },
     { href: "/examples", label: "Examples" },
