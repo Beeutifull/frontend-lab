@@ -1,3 +1,39 @@
+# Writing the daily curriculum
+
+The full 78-day roadmap lives in
+[`apps/web/src/lib/curriculum.ts`](./apps/web/src/lib/curriculum.ts) —
+that's the single source of truth for what topic comes next; `/curriculum`
+on the site is just a rendered view of that file, showing progress and
+linking to whatever's already written.
+
+To write the next day:
+
+1. Open `curriculum.ts`, find the lowest-numbered entry without a
+   `postSlug` — that's the topic. Don't skip ahead or reorder on a whim;
+   the sequence was chosen deliberately (fundamentals before frameworks,
+   frameworks before architecture). If a topic turns out to be in the
+   wrong place once you're actually writing it, move the *entry*, don't
+   silently ignore the ordering.
+2. Write the post normally (see "Writing a new post" below), with one
+   addition in frontmatter: `curriculumDay: <N>`. That's what makes the
+   post page show the "Curriculum · Day N / 78" breadcrumb back to the
+   roadmap.
+3. Once the post is committed, set that day's `postSlug` in
+   `curriculum.ts` to match. Both sides have to agree — the day number in
+   the post's frontmatter and the `postSlug` in `curriculum.ts` are the
+   same link, stored twice on purpose so either file catches a mistake in
+   the other.
+4. A curriculum day still has to earn its place under the site's own
+   rule: something runnable or independently checkable next to the
+   claim, not just an explanation taken on faith. That doesn't always
+   mean a full `/examples` project — day 1 uses a DevTools console
+   snippet the reader runs against their own page, right in the post.
+   Match the proof to the size of the claim.
+
+Missing a day isn't a crisis; the roadmap has no dates attached to it, on
+purpose. Silently reordering it to avoid a hard topic is the thing to
+avoid.
+
 # Writing a new post
 
 1. Create `apps/web/src/content/posts/<slug>.mdx`.
@@ -10,7 +46,8 @@
    date: "YYYY-MM-DD"
    tags: ["tag-one", "tag-two"]
    draft: true
-   lang: "sr"  # omit entirely for English — see "Writing in Serbian" below
+   lang: "sr"          # omit entirely for English — see "Writing in Serbian" below
+   curriculumDay: 5    # omit unless this post is a /curriculum day — see above
    ---
    ```
 

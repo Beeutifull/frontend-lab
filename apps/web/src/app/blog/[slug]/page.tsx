@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPostSlugs } from "@/lib/posts";
 import { Mdx } from "@/lib/mdx";
 import { LangBadge } from "@/components/lang-badge";
+import { curriculum, phases } from "@/lib/curriculum";
 
 export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug }));
@@ -44,12 +46,28 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
     notFound();
   }
 
+  const curriculumEntry = post.curriculumDay
+    ? curriculum.find((d) => d.day === post.curriculumDay)
+    : undefined;
+  const curriculumPhase = curriculumEntry
+    ? phases.find((p) => p.id === curriculumEntry.phase)
+    : undefined;
+
   return (
     <article
       lang={post.lang}
       className="mx-auto max-w-3xl px-6 py-16"
     >
       <header className="mb-12 border-b border-border pb-8">
+        {curriculumEntry && (
+          <Link
+            href="/curriculum"
+            className="mb-4 inline-block font-mono text-xs uppercase tracking-widest text-accent hover:underline"
+          >
+            Curriculum · Day {String(curriculumEntry.day).padStart(2, "0")} /{" "}
+            {curriculum.length} · {curriculumPhase?.title}
+          </Link>
+        )}
         <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-fg-muted">
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span aria-hidden="true">·</span>

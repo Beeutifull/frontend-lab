@@ -1,0 +1,103 @@
+---
+title: "What happens when you hit Enter"
+description: "DNS, TCP, TLS, and HTTP — everything that happens before a single pixel exists, and why a frontend engineer should actually care."
+date: "2026-09-07"
+tags: ["fundamentals", "networking", "curriculum"]
+curriculumDay: 1
+draft: false
+---
+
+"That's a networking problem, not a frontend problem" is a sentence that
+sounds reasonable right up until a product decision — CDN placement, a
+`preconnect` hint, why bundling changed after HTTP/2 — turns out to
+depend entirely on what happens in the roughly 100-300ms before your
+JavaScript ever runs. This is that gap, made explicit.
+
+## The address book problem
+
+The browser has a URL, not a location. `example.com` means nothing to a
+router — routers move packets between IP addresses. So the first thing
+that happens is DNS: a chain of lookups (browser cache → OS cache →
+resolver, usually your ISP's or `1.1.1.1`/`8.8.8.8` → the authoritative
+nameserver) that ends with an IP address.
+
+This is a real, measurable delay — often 20-120ms on a cold lookup — and
+it's why `<link rel="dns-prefetch">` and `<link rel="preconnect">` exist:
+they let you pay this cost *before* the user actually needs the
+resource, hiding it inside idle time instead of the critical path.
+
+## Three round trips before a single byte of your site
+
+With an IP address in hand, the browser opens a TCP connection: the
+three-way handshake. `SYN` → `SYN-ACK` → `ACK`. Three messages, at least
+one full round trip, before either side has sent a single byte of actual
+data.
+
+If the site is HTTPS — it should be — TLS negotiation happens next:
+certificate exchange, cipher agreement, key exchange. TLS 1.3 got this
+down to one round trip (down from two in TLS 1.2), which is a genuinely
+underrated reason "just upgrade TLS" was worth doing across the industry.
+
+So before your carefully optimized bundle sends a single byte: DNS
+lookup, then TCP handshake, then TLS handshake. On a connection with
+80ms of latency, that's easily 200-300ms gone — and this is *per
+connection*, which is exactly why HTTP/2's multiplexing (many requests,
+one connection) mattered more than most of its other features combined.
+
+## The request, and the part people forget
+
+Only now does the actual HTTP request go out. The server does whatever
+it does — hits a database, renders a template, reads a file — and sends
+back a response. The moment from "request sent" to "first byte of the
+response received" is Time To First Byte (TTFB), and it's the metric
+most Core Web Vitals work quietly depends on, because everything else is
+downstream of it.
+
+Here's the part that actually matters for how you build things: **the
+browser does not wait for the full response before doing anything.** As
+bytes stream in, the HTML parser starts working immediately, and a
+separate *preload scanner* runs ahead of it looking for `<script>`,
+`<link>`, and `<img>` tags to kick off their own requests early — before
+the main parser even reaches them. This is why a `<script>` tag's
+position in the document, and whether it has `defer` or `async`, changes
+real load performance: you're not just describing execution order,
+you're shaping what the preload scanner can discover early versus what
+it has to wait for.
+
+That streaming-parse behavior is where day 2 picks up — the critical
+rendering path starts consuming these bytes before the network layer is
+even done.
+
+## Stop taking my word for it
+
+Every claim above is directly inspectable, right now, for whatever page
+you have open. Open DevTools console and run:
+
+```js
+const [nav] = performance.getEntriesByType("navigation");
+
+console.table({
+  "DNS lookup": nav.domainLookupEnd - nav.domainLookupStart,
+  "TCP connect": nav.connectEnd - nav.connectStart,
+  "TLS negotiation": nav.connectEnd - nav.secureConnectionStart,
+  "Request → first byte (TTFB)": nav.responseStart - nav.requestStart,
+  "Response download": nav.responseEnd - nav.responseStart,
+  "DOM interactive": nav.domInteractive - nav.startTime,
+});
+```
+
+Run it on this page. Run it on a site with a CDN in front of it and one
+without. Run it on a cold load (hard refresh) versus a warm one — DNS
+and TCP numbers often drop to near zero on the warm load, because the
+connection got reused. That gap *is* the argument for `preconnect`, made
+visible in your own numbers instead of taken on faith.
+
+## Why this is day one
+
+Nothing above requires a framework opinion. It's true whether you ship
+React, Vue, or vanilla HTML, whether you render on the server or the
+client, in 2020 or in ten years. That's deliberate — the parts of this
+field that are actually stable are lower down the stack than most
+"senior frontend" content spends its time, and the framework-level
+decisions in later days will keep referring back to this layer instead
+of floating disconnected from it.

@@ -23,6 +23,7 @@ export const siteConfig = {
   },
   repoUrl: "https://github.com/Beeutifull/frontend-lab",
   nav: [
+    { href: "/curriculum", label: "Curriculum" },
     { href: "/blog", label: "Writing" },
     { href: "/examples", label: "Examples" },
     { href: "/about", label: "About" },

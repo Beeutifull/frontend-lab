@@ -16,6 +16,8 @@ export type PostFrontmatter = {
   draft?: boolean;
   /** Defaults to "en" when omitted — most posts don't need to set this. */
   lang?: PostLang;
+  /** Set when this post is a day in /curriculum — must match its entry there. */
+  curriculumDay?: number;
 };
 
 export type Post = {
