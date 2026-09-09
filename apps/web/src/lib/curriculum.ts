@@ -118,7 +118,7 @@ export const phases: CurriculumPhase[] = [
 export const curriculum: CurriculumDay[] = [
   // Foundations
   { id: 1, phase: "foundations", track: "senior", title: "What happens when you hit Enter", blurb: "DNS, TCP/TLS, HTTP, and the first byte — before a single pixel exists.", postSlug: "what-happens-when-you-hit-enter" },
-  { id: 2, phase: "foundations", track: "senior", title: "The critical rendering path", blurb: "Parse, style, layout, paint, composite — and where each one costs you." },
+  { id: 2, phase: "foundations", track: "senior", title: "The critical rendering path", blurb: "Parse, style, layout, paint, composite — and where each one costs you.", postSlug: "the-critical-rendering-path" },
   { id: 3, phase: "foundations", track: "senior", title: "The browser event loop", blurb: "Call stack, task queue, and the microtask queue — why Promises jump the line." },
   { id: 4, phase: "foundations", track: "senior", title: "The DOM is not your HTML", blurb: "Parsing quirks, and why live collections bite people who don't expect them." },
   { id: 5, phase: "foundations", track: "senior", title: "How the cascade actually resolves", blurb: "Specificity, source order, and inheritance — not just \"avoid !important\"." },

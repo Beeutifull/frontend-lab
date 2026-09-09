@@ -6,6 +6,8 @@ import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypePrettyCode from "rehype-pretty-code";
 import Link from "next/link";
+import { RenderPipelineDiagram } from "@/components/diagrams/render-pipeline-diagram";
+import { PropertyCostPaths } from "@/components/diagrams/property-cost-paths";
 
 const prettyCodeOptions = {
   theme: "vesper",
@@ -28,6 +30,8 @@ const mdxComponents: MDXComponents = {
       </a>
     );
   },
+  RenderPipelineDiagram,
+  PropertyCostPaths,
 };
 
 export function Mdx({ source }: { source: string }) {
