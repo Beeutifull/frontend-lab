@@ -85,15 +85,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
             </>
           )}
         </div>
-        {/* Silkscreen (font-pixel) has no č/ć/š/ž/đ glyphs — Serbian
-            titles fall back to Fraunces (font-heading), which does. */}
-        <h1
-          className={
-            post.lang === "sr"
-              ? "font-heading text-3xl font-black leading-tight text-fg sm:text-4xl"
-              : "font-pixel text-2xl font-bold leading-tight text-fg sm:text-3xl"
-          }
-        >
+        <h1 className="font-pixel text-2xl font-bold leading-tight text-fg sm:text-3xl">
           {post.title}
         </h1>
         <p className="mt-4 font-normal text-lg text-fg-muted">{post.description}</p>

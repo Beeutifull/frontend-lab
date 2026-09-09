@@ -25,15 +25,7 @@ export function PostCard({ post }: { post: Post }) {
           <span className="text-accent">· draft</span>
         )}
       </div>
-      {/* Silkscreen (font-pixel) has no č/ć/š/ž/đ glyphs — Serbian
-          titles fall back to Fraunces (font-heading), which does. */}
-      <h2
-        className={
-          post.lang === "sr"
-            ? "font-heading text-xl font-black leading-snug text-fg transition-colors group-hover:text-accent sm:text-2xl"
-            : "font-pixel text-lg font-bold leading-snug text-fg transition-colors group-hover:text-accent sm:text-xl"
-        }
-      >
+      <h2 className="font-pixel text-lg font-bold leading-snug text-fg transition-colors group-hover:text-accent sm:text-xl">
         {post.title}
       </h2>
       <p className="mt-2 max-w-2xl text-fg-muted">{post.description}</p>

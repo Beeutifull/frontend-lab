@@ -17,9 +17,11 @@ const fraunces = Fraunces({
 // Free bitmap/pixel display font — stands in for the licensed pixel
 // typeface mega.dev uses (Argent Pixel CF). Reserved for hero-scale
 // moments only; it doesn't hold up as body/article heading type.
+// `latin-ext` is required, not optional: without it, Serbian diacritics
+// (č/ć/š/ž/đ) silently fall back to a mismatched system font mid-word.
 const silkscreen = Silkscreen({
   variable: "--font-silkscreen",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "700"],
 });
 
