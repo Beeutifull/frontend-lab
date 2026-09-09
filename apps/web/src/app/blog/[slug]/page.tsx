@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPostBySlug, getPostSlugs } from "@/lib/posts";
+import { getPostBySlug, getPostSlugs, getTranslation } from "@/lib/posts";
 import { Mdx } from "@/lib/mdx";
 import { LangBadge } from "@/components/lang-badge";
 import { phases, trackInfo, trackPosition } from "@/lib/curriculum";
@@ -50,6 +50,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   const curriculumPhase = position
     ? phases.find((p) => p.id === position.entry.phase)
     : undefined;
+  const translation = getTranslation(post);
 
   return (
     <article
@@ -72,6 +73,17 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
           <span aria-hidden="true">·</span>
           <span>{post.readingTime}</span>
           <LangBadge lang={post.lang} />
+          {translation && (
+            <>
+              <span aria-hidden="true">·</span>
+              <Link
+                href={`/blog/${translation.slug}`}
+                className="text-accent hover:underline"
+              >
+                Read in {translation.lang === "sr" ? "Serbian" : "English"} →
+              </Link>
+            </>
+          )}
         </div>
         {/* Silkscreen (font-pixel) has no č/ć/š/ž/đ glyphs — Serbian
             titles fall back to Fraunces (font-heading), which does. */}

@@ -1,0 +1,108 @@
+---
+title: "Šta se dešava kad pritisneš Enter"
+description: "DNS, TCP, TLS i HTTP — sve što se desi pre nego što uopšte postoji ijedan piksel, i zašto bi to frontend inženjeru stvarno trebalo da bude bitno."
+date: "2026-09-07"
+tags: ["fundamentals", "networking", "curriculum"]
+curriculumId: 1
+lang: "sr"
+translationOf: "what-happens-when-you-hit-enter"
+draft: false
+---
+
+"To je mrežni problem, ne frontend problem" zvuči razumno sve dok se ne
+ispostavi da neka produkt odluka — gde staviti CDN, `preconnect` hint,
+zašto se bundlovanje promenilo posle HTTP/2 — u potpunosti zavisi od
+onoga što se dešava u tih otprilike 100-300ms pre nego što tvoj
+JavaScript uopšte proradi. Ovo je taj razmak, eksplicitno objašnjen.
+
+## Problem adresara
+
+Browser ima URL, ne lokaciju. `example.com` ne znači ništa ruteru —
+ruteri prosleđuju pakete između IP adresa. Zato je prva stvar koja se
+dešava DNS: lanac upita (keš browsera → keš operativnog sistema →
+resolver, obično od tvog ISP-a ili `1.1.1.1`/`8.8.8.8` → autoritativni
+nameserver) koji se završava IP adresom.
+
+Ovo je stvaran, merljiv zastoj — često 20-120ms na hladnom upitu — i
+zato postoje `<link rel="dns-prefetch">` i `<link rel="preconnect">`:
+oni ti dozvoljavaju da taj trošak platiš *pre* nego što korisniku
+resurs stvarno zatreba, sakrivajući ga unutar praznog vremena umesto na
+kritičnoj putanji.
+
+## Tri kruga pre nego što stigne ijedan bajt tvog sajta
+
+Sa IP adresom u ruci, browser otvara TCP konekciju: three-way
+handshake. `SYN` → `SYN-ACK` → `ACK`. Tri poruke, minimum jedan pun
+krug (round trip), pre nego što ijedna strana pošalje makar jedan bajt
+stvarnih podataka.
+
+Ako je sajt na HTTPS-u — a trebalo bi da bude — sledi TLS pregovaranje:
+razmena sertifikata, dogovor oko šifre, razmena ključeva. TLS 1.3 je
+ovo sveo na jedan krug (sa dva u TLS 1.2), što je iskreno potcenjen
+razlog zašto je "samo prebaci na noviji TLS" vredelo uraditi u celoj
+industriji.
+
+Znači, pre nego što tvoj pažljivo optimizovan bundle pošalje ijedan
+bajt: DNS upit, pa TCP handshake, pa TLS handshake. Na konekciji sa
+80ms latencije, to je lako 200-300ms izgubljeno — i to *po konekciji*,
+što je tačno razlog zašto je HTTP/2-ov multipleksing (više zahteva,
+jedna konekcija) bio važniji od skoro svih njegovih drugih funkcija
+zajedno.
+
+## Zahtev, i deo koji ljudi zaborave
+
+Tek sada stvarni HTTP zahtev kreće. Server radi šta god radi — udara u
+bazu, renderuje template, čita fajl — i šalje odgovor nazad. Trenutak
+od "zahtev poslat" do "prvi bajt odgovora stigao" je Time To First Byte
+(TTFB), i to je metrika o kojoj tiho zavisi većina Core Web Vitals
+priče, jer je sve ostalo nizvodno od nje.
+
+Evo dela koji stvarno menja kako gradiš stvari: **browser ne čeka ceo
+odgovor pre nego što bilo šta uradi.** Kako bajtovi pristižu, HTML
+parser odmah počinje da radi, a poseban *preload scanner* trči ispred
+njega tražeći `<script>`, `<link>` i `<img>` tagove da bi rano pokrenuo
+njihove zahteve — pre nego što glavni parser uopšte stigne do njih. Zato
+pozicija `<script>` taga u dokumentu, i da li ima `defer` ili `async`,
+menja stvarne performanse učitavanja: ne opisuješ samo redosled
+izvršavanja, oblikuješ šta preload scanner može rano da otkrije naspram
+onoga na šta mora da čeka.
+
+To streaming-parsiranje je tačno gde dan 2 nastavlja — critical
+rendering path počinje da troši te bajtove pre nego što je mrežni sloj
+uopšte završio.
+
+## Ne veruj mi na reč
+
+Svaka tvrdnja iznad je direktno proverljiva, odmah, na bilo kojoj
+stranici koju trenutno imaš otvorenu. Otvori DevTools konzolu i
+pokreni:
+
+```js
+const [nav] = performance.getEntriesByType("navigation");
+
+console.table({
+  "DNS lookup": nav.domainLookupEnd - nav.domainLookupStart,
+  "TCP connect": nav.connectEnd - nav.connectStart,
+  "TLS negotiation": nav.connectEnd - nav.secureConnectionStart,
+  "Request → first byte (TTFB)": nav.responseStart - nav.requestStart,
+  "Response download": nav.responseEnd - nav.responseStart,
+  "DOM interactive": nav.domInteractive - nav.startTime,
+});
+```
+
+Pokreni ovo na ovoj stranici. Pokreni na sajtu koji ima CDN ispred sebe
+i na onom koji nema. Pokreni na hladnom učitavanju (hard refresh) pa na
+toplom — DNS i TCP brojevi često padnu skoro na nulu na toplom
+učitavanju, jer se konekcija ponovo iskoristila. Taj razmak *je*
+argument za `preconnect`, vidljiv u tvojim sopstvenim brojevima umesto
+uzet na veru.
+
+## Zašto je ovo dan jedan
+
+Ništa od gore navedenog ne zahteva stav o framework-u. Tačno je bez
+obzira da li šalješ React, Vue ili čist HTML, da li renderuješ na
+serveru ili klijentu, u 2020. ili za deset godina. To je namerno —
+delovi ove oblasti koji su stvarno stabilni su niže u steku nego gde
+većina "senior frontend" sadržaja provodi vreme, a odluke na nivou
+framework-a u kasnijim danima će se stalno vraćati na ovaj sloj umesto
+da lebde odvojeno od njega.

@@ -18,6 +18,15 @@ export type PostFrontmatter = {
   lang?: PostLang;
   /** Set when this post is a day in /curriculum — must match a curriculum.ts entry's `id`. */
   curriculumId?: number;
+  /**
+   * Set when this post is a translation of another post — the slug of
+   * the original. Not required: most posts exist in one language only.
+   * When set, this post is left out of getAllPosts() (so the log/RSS
+   * don't show the same day twice) but is still a real, linkable,
+   * sitemap-indexed page, reachable from the original via the language
+   * toggle on the post page.
+   */
+  translationOf?: string;
 };
 
 export type Post = {
@@ -56,7 +65,17 @@ export function getAllPosts({
   return getPostSlugs()
     .map(readPostFile)
     .filter((post) => includeDrafts || !post.draft)
+    .filter((post) => !post.translationOf)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+/** Every real post, including translations — for the sitemap, not the log. */
+export function getAllPostsIncludingTranslations({
+  includeDrafts = process.env.NODE_ENV === "development",
+}: { includeDrafts?: boolean } = {}): Post[] {
+  return getPostSlugs()
+    .map(readPostFile)
+    .filter((post) => includeDrafts || !post.draft);
 }
 
 export function getPostBySlug(slug: string): Post | null {
@@ -65,6 +84,19 @@ export function getPostBySlug(slug: string): Post | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The other language's version of a post, if one exists — follows
+ * `translationOf` in whichever direction it's stored. Returns null for
+ * most posts, which don't have a translation.
+ */
+export function getTranslation(post: Post): Post | null {
+  if (post.translationOf) return getPostBySlug(post.translationOf);
+  const match = getPostSlugs()
+    .map(readPostFile)
+    .find((p) => p.translationOf === post.slug);
+  return match ?? null;
 }
 
 export function getAllTags(): string[] {

@@ -94,8 +94,8 @@ Posts don't all have to be in the same language. Set `lang: "sr"` in the
 frontmatter of any post written in Serbian; leave it out for English
 (that's the default — most posts won't need the field at all).
 
-There's no mirrored-translation requirement — a post exists in whichever
-language it was written in, not both. What `lang` gets you:
+There's still no *requirement* that every post exist in both languages —
+plenty will only ever be written in one. What `lang` gets you regardless:
 
 - A small `SR` badge next to the date, on the post card and the post
   page, so readers know before they click.
@@ -107,6 +107,33 @@ language it was written in, not both. What `lang` gets you:
 The nav, buttons, and other site chrome stay English regardless — this
 isn't a full bilingual site with parallel `/sr/` routes, just posts that
 are honestly tagged by the language they're actually written in.
+
+### When a post has both a Serbian and an English version
+
+Give the translation its own file and slug (convention: `<slug>-sr.mdx`
+for a Serbian version of `<slug>.mdx`), and point it at the original
+with `translationOf`:
+
+```md
+---
+title: "Naslov na srpskom"
+lang: "sr"
+translationOf: "original-post-slug"
+---
+```
+
+That one field does three things:
+
+- Both posts show a "Read in Serbian / Read in English →" link to each
+  other, next to the date.
+- The translation is left out of `getAllPosts()` — so the homepage,
+  `/blog`, and RSS show the topic once, not as two entries on the same
+  day — but it's still a real page, and still in the sitemap.
+- `curriculumId` (if the day has one) should be set on *both* files, so
+  either language shows the correct curriculum breadcrumb.
+
+Translating a post is optional, done after the fact, for whichever days
+feel worth it — not a second draft owed for every single day.
 
 ## Correcting a published post
 

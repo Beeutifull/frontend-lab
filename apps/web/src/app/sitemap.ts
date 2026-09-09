@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getAllPosts } from "@/lib/posts";
+import { getAllPostsIncludingTranslations } from "@/lib/posts";
 import { siteConfig } from "@/lib/site.config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteConfig.url}/about`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const postRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
+  const postRoutes: MetadataRoute.Sitemap = getAllPostsIncludingTranslations().map((post) => ({
     url: `${siteConfig.url}/blog/${post.slug}`,
     lastModified: post.date,
     changeFrequency: "monthly",
