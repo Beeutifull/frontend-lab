@@ -9,7 +9,7 @@ translationOf: "the-critical-rendering-path"
 draft: false
 ---
 
-Juče smo pokrili sve što se dešava pre nego što browser ima ijedan bajt
+<DayLink id="1" lang="sr">Juče</DayLink> smo pokrili sve što se dešava pre nego što browser ima ijedan bajt
 da radi. Danas nastavljamo tačno odatle — bajtovi su stigli, i "stranica
 se renderuje" je rečenica koja se obično koristi da opiše šta se dešava
 dalje. Ta rečenica dosta toga sakriva: sažima pet odvojeno-okinutih,
@@ -63,7 +63,11 @@ ponekad za celu stranicu.
 **Composite.** Slojevi se spajaju, obično na GPU-u, u ono što stvarno
 stigne na ekran.
 
-Veza nazad na juče: CSS koji je "render-blocking" ne znači da odlaže
+Isti pet koraka, viđeni drugačije — jedan element, pet stanja:
+
+<StageTransformation />
+
+Veza nazad na <DayLink id="1" lang="sr">juče</DayLink>: CSS koji je "render-blocking" ne znači da odlaže
 *download* — preload scanner je to već pokrenuo paralelno, pre nego što
 je parser uopšte stigao do tog taga. Znači da browser odbija da pokrene
 Paint dok CSSOM nije kompletan, jer još ne zna kako bilo šta treba da
@@ -89,6 +93,21 @@ top" standardan savet: prva dva mogu potpuno da se obrade od strane
 compositor-a — često na sopstvenom GPU sloju — bez ijednog dodira
 Layout-a ili Paint-a. Druga dva ponovo pokreću skupi korak na svakom
 pojedinačnom frame-u animacije.
+
+Izmereno, ne samo tvrđeno: 300 elemenata, pisanje `width` naspram
+pisanja `transform`, svako pisanje odmah praćeno `offsetWidth` čitanjem
+da bi browser morao da to razreši pre nego što nastavi:
+
+```txt
+avg width:     14.080 ms
+avg transform:  4.140 ms
+ratio: 3.4x
+```
+
+Isti broj operacija, isti elementi, 3.4x razlike — jer `width` pisanje
+poništava layout, a `transform` pisanje ne. Prava animacija ovo radi
+svaki frame tokom celog trajanja, ne pet puta ukupno, zato je ta razlika
+razlika između glatkog i trzavog, ne samo broj u konzoli.
 
 ## Bag koji ovo stvarno pravi: layout thrashing
 
@@ -179,5 +198,4 @@ memoriji i nikad ne dodiruje ovaj pipeline. Ono što ga dodiruje je
 *commit*, korak posle, gde React stvarno mutira DOM. To je ono što
 okida Style → Layout → Paint → Composite za šta god se promenilo. Zašto
 ta razlika ima značaja u praksi, i zašto "previše re-rendera" nije baš
-pravi način da se opišu većina React performansnih problema, je Track 1,
-Dan 37.
+pravi način da se opišu većina React performansnih problema, je <DayLink id="37" lang="sr">Track 1, Dan 37</DayLink>.

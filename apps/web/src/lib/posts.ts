@@ -99,6 +99,24 @@ export function getTranslation(post: Post): Post | null {
   return match ?? null;
 }
 
+/**
+ * The post for a given curriculum day, preferring `preferLang` if a
+ * post exists in that language, otherwise whichever language exists.
+ * Returns null if that day hasn't been written in any language yet.
+ * Used by <DayLink> so in-post references like "yesterday" or "Day 37"
+ * resolve to a real link automatically instead of being hand-maintained
+ * strings that drift as more days get written.
+ */
+export function getPostByCurriculumId(
+  id: number,
+  preferLang: PostLang = "en"
+): Post | null {
+  const matches = getAllPostsIncludingTranslations().filter(
+    (p) => p.curriculumId === id
+  );
+  return matches.find((p) => p.lang === preferLang) ?? matches[0] ?? null;
+}
+
 export function getAllTags(): string[] {
   const tags = new Set<string>();
   for (const post of getAllPosts()) {

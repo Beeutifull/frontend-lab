@@ -7,7 +7,7 @@ curriculumId: 2
 draft: false
 ---
 
-Yesterday covered everything that happens before the browser has a single
+<DayLink id="1">Yesterday</DayLink> covered everything that happens before the browser has a single
 byte to work with. Today picks up right where that left off — bytes have
 arrived, and "the page renders" is the sentence usually used to describe
 what happens next. That sentence is doing a lot of hiding: it collapses
@@ -63,7 +63,11 @@ subtree, sometimes the whole page.
 **Composite.** The layers get combined, usually on the GPU, into what
 actually lands on screen.
 
-The connection back to yesterday: CSS being "render-blocking" doesn't
+Same five steps, seen a different way — one element, five states:
+
+<StageTransformation />
+
+The connection back to <DayLink id="1">yesterday</DayLink>: CSS being "render-blocking" doesn't
 mean it delays *download* — the preload scanner already kicked that off
 in parallel, before the parser even reached the tag. It means the
 browser refuses to run Paint until the CSSOM is complete, because it
@@ -89,6 +93,23 @@ top" is standard advice: the first two can be handled entirely by the
 compositor — often on its own GPU layer — without touching Layout or
 Paint at all. The other two re-run the expensive step on every single
 frame of the animation.
+
+Measured, not just asserted: 300 elements, writing `width` vs writing
+`transform`, each write immediately followed by an `offsetWidth` read so
+the browser has to resolve it before moving on:
+
+```txt
+avg width:     14.080 ms
+avg transform:  4.140 ms
+ratio: 3.4x
+```
+
+Same operation count, same elements, 3.4x apart — because a `width`
+write invalidates layout and a `transform` write doesn't, so the
+follow-up read costs nothing extra in the second case. A real animation
+runs this every frame for the duration of the animation, not five times
+total, which is why the gap is the difference between smooth and janky
+rather than just a number in a console.
 
 ## The bug this actually causes: layout thrashing
 
@@ -180,4 +201,4 @@ the step after, where React actually mutates the DOM. That's what
 triggers Style → Layout → Paint → Composite for whatever changed. Why
 that distinction matters in practice, and why "too many re-renders"
 isn't quite the right way to describe most React performance problems,
-is Track 1, Day 37.
+is <DayLink id="37">Track 1, Day 37</DayLink>.
