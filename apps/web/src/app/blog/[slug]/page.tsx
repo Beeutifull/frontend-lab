@@ -5,6 +5,7 @@ import { getPostBySlug, getPostSlugs, getTranslation } from "@/lib/posts";
 import { Mdx } from "@/lib/mdx";
 import { LangBadge } from "@/components/lang-badge";
 import { phases, trackInfo, trackPosition } from "@/lib/curriculum";
+import { pixelSafeText } from "@/lib/pixel-safe-text";
 
 export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug }));
@@ -86,7 +87,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
           )}
         </div>
         <h1 className="font-pixel text-2xl font-bold leading-tight text-fg sm:text-3xl">
-          {post.title}
+          {post.lang === "sr" ? pixelSafeText(post.title) : post.title}
         </h1>
         <p className="mt-4 font-normal text-lg text-fg-muted">{post.description}</p>
         {post.tags?.length > 0 && (

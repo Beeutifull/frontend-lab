@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Post } from "@/lib/posts";
 import { LangBadge } from "@/components/lang-badge";
+import { pixelSafeText } from "@/lib/pixel-safe-text";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
@@ -26,7 +27,7 @@ export function PostCard({ post }: { post: Post }) {
         )}
       </div>
       <h2 className="font-pixel text-lg font-bold leading-snug text-fg transition-colors group-hover:text-accent sm:text-xl">
-        {post.title}
+        {post.lang === "sr" ? pixelSafeText(post.title) : post.title}
       </h2>
       <p className="mt-2 max-w-2xl text-fg-muted">{post.description}</p>
       {post.tags?.length > 0 && (
