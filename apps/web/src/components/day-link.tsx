@@ -25,13 +25,13 @@ export function DayLink({
   const post = getPostByCurriculumId(Number(id), lang);
 
   if (!post) {
-    return <span className="text-fg-muted">{children}</span>;
+    return <span className="text-fg-muted italic">{children}</span>;
   }
 
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="text-fg underline decoration-accent underline-offset-4 hover:text-accent"
+      className="text-accent italic underline decoration-accent underline-offset-4 hover:text-fg"
     >
       {children}
     </Link>
