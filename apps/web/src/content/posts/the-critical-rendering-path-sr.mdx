@@ -1,0 +1,183 @@
+---
+title: "Kritična putanja renderovanja"
+description: "Parse, style, layout, paint, composite — pet odvojeno-skupih koraka skrivenih iza reči „renderovanje”, i zašto njihovo mešanje košta stvarne performanse."
+date: "2026-09-08"
+tags: ["fundamentals", "performance", "curriculum"]
+curriculumId: 2
+lang: "sr"
+translationOf: "the-critical-rendering-path"
+draft: false
+---
+
+Juče smo pokrili sve što se dešava pre nego što browser ima ijedan bajt
+da radi. Danas nastavljamo tačno odatle — bajtovi su stigli, i "stranica
+se renderuje" je rečenica koja se obično koristi da opiše šta se dešava
+dalje. Ta rečenica dosta toga sakriva: sažima pet odvojeno-okinutih,
+odvojeno-skupih koraka u jednu reč, i baš ta zamena pojmova je razlog
+zašto "zašto ovo trza" debug sesije idu u krug umesto pravo do uzroka.
+
+## Zašto je ovo tema za seniora, ne trivija
+
+Svaka od ovih pet faza direktno se preslikava na odluku koju senior
+frontend inženjer stvarno donosi — ne na činjenicu izrecitovanu jednom
+za intervju i nikad više upotrebljenu:
+
+- Da li `<script>` tagu treba `defer` — neobeležen blokira *parsiranje*.
+- Da li da sakriješ element sa `display: none` ili `visibility: hidden`
+  — jedan potpuno izbacuje element iz render tree-a, drugi ne.
+- Zašto je čitanje `offsetWidth` u petlji, odmah posle pisanja stilova,
+  izmeren performansni bag, ne teorijski.
+- Zašto animiranje `transform`/`opacity` ostaje glatko na 60fps dok
+  animiranje `width`/`top` ne, na identičnom hardveru.
+- Zašto React re-render nije automatski skup — više o tome na kraju.
+
+Ništa od ovoga nije vezano za framework. Tačno je ispod React-a, Vue-a,
+čistog JS-a, ili ničega — što je tačno razlog zašto ovo ide ovako rano u
+planu, pre nego što bilo kakav stav o framework-u uđe u sliku.
+
+## Pet koraka, ne jedan
+
+<RenderPipelineDiagram />
+
+**Parse.** HTML se sliva u DOM stablo — deo pokriven juče, postepeno
+kako bajtovi stižu. CSS se parsira u drugo, odvojeno stablo: CSSOM.
+Nijedno ne čeka drugo.
+
+**Style.** DOM i CSSOM se spajaju u *render tree* — svaki node koji će
+stvarno biti vidljiv, sa pridruženim izračunatim stilovima. Node-ovi sa
+`display: none` uopšte ne ulaze u ovo stablo; `visibility: hidden`
+node-ovi ulaze, samo su označeni kao nevidljivi. To je ceo razlog zašto
+ova dva property-ja koštaju različito: jedan se potpuno izbacuje iz
+ostatka pipeline-a, drugi se vozi kroz Layout i Paint i samo preskače
+finalno crtanje.
+
+**Layout** (zove se i reflow). Browser prolazi kroz render tree i računa
+tačnu geometriju — poziciju i veličinu za svaki box, u odnosu na
+viewport. Ovo je skupi korak, i kaskadira: promeni nešto što utiče na
+geometriju, i layout mora ponovo da se izračuna za pogođeno podstablo,
+ponekad za celu stranicu.
+
+**Paint.** Pikseli se stvarno popunjavaju — tekst, boje, border-i, senke
+— u jedan ili više slojeva.
+
+**Composite.** Slojevi se spajaju, obično na GPU-u, u ono što stvarno
+stigne na ekran.
+
+Veza nazad na juče: CSS koji je "render-blocking" ne znači da odlaže
+*download* — preload scanner je to već pokrenuo paralelno, pre nego što
+je parser uopšte stigao do tog taga. Znači da browser odbija da pokrene
+Paint dok CSSOM nije kompletan, jer još ne zna kako bilo šta treba da
+izgleda. To je stvarni mehanizam iza klasičnog flash-of-unstyled-content
+problema.
+
+## Prečica koju vredi zapamtiti
+
+Ne prolazi svaka promena stila kroz svih pet koraka. Neke faze se
+potpuno preskaču — i koje se preskaču je najkorisnija činjenica u celoj
+ovoj temi:
+
+<PropertyCostPaths />
+
+| Menjaš ovo | Plaćaš za |
+|---|---|
+| `width`, `height`, `padding`, `font-size`, `top`/`left` | Layout → Paint → Composite |
+| `color`, `background`, `box-shadow`, `border-radius` | Paint → Composite |
+| `transform`, `opacity` | samo Composite |
+
+Ova tabela je razlog zašto je "animiraj transform i opacity, ne width i
+top" standardan savet: prva dva mogu potpuno da se obrade od strane
+compositor-a — često na sopstvenom GPU sloju — bez ijednog dodira
+Layout-a ili Paint-a. Druga dva ponovo pokreću skupi korak na svakom
+pojedinačnom frame-u animacije.
+
+## Bag koji ovo stvarno pravi: layout thrashing
+
+Evo gde "Layout je skup" prestaje da bude trivija i postaje bag koji ćeš
+stvarno napisati. Layout se normalno dešava jednom po frame-u, lenjo,
+kad god browser stigne do toga. Ali čitanje određenih property-ja —
+`offsetWidth`, `offsetHeight`, `getBoundingClientRect()`, i još par njih
+— tera browser da izračuna layout *odmah*, sinhrono, jer nema drugog
+načina da odgovori na pitanje.
+
+Uradi to unutar petlje, izmešano sa pisanjima, i puno ponovno računanje
+layout-a se okine na svakoj pojedinačnoj iteraciji:
+
+```js
+// Bad — forces a synchronous layout on every iteration
+for (const box of boxes) {
+  box.style.width = randomWidth() + "px";
+  box.offsetWidth; // read right after a write: forces layout, right now
+}
+```
+
+```js
+// Good — one batch of writes, then one batch of reads
+for (const box of boxes) {
+  box.style.width = randomWidth() + "px";
+}
+for (const box of boxes) {
+  total += box.offsetWidth; // layout already happened once; this just reads it
+}
+```
+
+## Ne veruj mi na reč
+
+Pokrenuo sam obe verzije protiv 300 elemenata u pravom browseru pre nego
+što sam ovo napisao, tako da su brojevi ispod izmereni, ne pretpostavljeni:
+
+```txt
+avg unbatched: 10.660 ms
+avg batched:    0.380 ms
+ratio: 28.1x
+```
+
+Nalepi ovo direktno u DevTools konzolu da dobiješ svoje brojeve —
+razlikovaće se od mojih u zavisnosti od tvog računara i browsera, što je
+i poenta:
+
+```js
+const N = 300;
+const boxes = Array.from({ length: N }, () => {
+  const div = document.createElement("div");
+  div.style.cssText = "width:50px;height:10px";
+  document.body.appendChild(div);
+  return div;
+});
+
+function unbatched() {
+  const start = performance.now();
+  for (const box of boxes) {
+    box.style.width = Math.random() * 100 + "px";
+    box.offsetWidth;
+  }
+  return performance.now() - start;
+}
+
+function batched() {
+  const start = performance.now();
+  for (const box of boxes) box.style.width = Math.random() * 100 + "px";
+  let total = 0;
+  for (const box of boxes) total += box.offsetWidth;
+  return performance.now() - start;
+}
+
+unbatched();
+batched(); // warm up both paths first
+
+console.log("unbatched:", unbatched().toFixed(2), "ms");
+console.log("batched:  ", batched().toFixed(2), "ms");
+
+boxes.forEach((b) => b.remove()); // clean up
+```
+
+## Gde ovo ide dalje
+
+Ako si već sam napravio vezu sa React-om dok si ovo čitao: dobar
+instinkt, i tačan je. Re-render — deo gde React poziva tvoju komponentnu
+funkciju i upoređuje (diff-uje) rezultat — dešava se potpuno u JS
+memoriji i nikad ne dodiruje ovaj pipeline. Ono što ga dodiruje je
+*commit*, korak posle, gde React stvarno mutira DOM. To je ono što
+okida Style → Layout → Paint → Composite za šta god se promenilo. Zašto
+ta razlika ima značaja u praksi, i zašto "previše re-rendera" nije baš
+pravi način da se opišu većina React performansnih problema, je Track 1,
+Dan 37.
